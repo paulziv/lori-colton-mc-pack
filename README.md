@@ -24,5 +24,15 @@ Get the files from the newest entry under **Releases** on this repo.
 
 - Upload the contents of `LoriColtonCraft-server-mods.zip` (the `mods` and `config` folders) to the
   server after installing NeoForge 1.21.1 from the host's panel.
+- Or let a script do the upload: `scripts/windows/Deploy-ServerMods.ps1` fetches the newest release and
+  sends it over SFTP, keeping the old `mods` folder as a dated backup. Use `-DryRun` to preview.
+- `scripts/godlike-console-presets.txt` holds optional gamerule commands to paste into the Godlike console
+  (no leading slash).
+
+## Windows one-step player install
+
+`scripts/windows/Install-Client.ps1` installs Prism, imports the instance, and adds a desktop shortcut that
+joins the server. Put the server address in a file named `server-address.txt` at the repo root and every
+player's shortcut picks it up. Mac players: drag `LoriColtonCraft-Prism.zip` into Prism instead.
 - Add or remove mods by editing `mods.txt` and running the **Build pack** workflow in the Actions tab.
 - Tick "Update all existing mods" to refresh versions. Updating clients and server together matters.
