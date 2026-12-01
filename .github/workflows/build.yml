@@ -1,0 +1,60 @@
+name: Build pack
+
+on:
+  workflow_dispatch:
+    inputs:
+      update_mods:
+        description: "Update all existing mods to their newest versions"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install packwiz
+        run: go install github.com/packwiz/packwiz@latest && echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Build pack and exports
+        env:
+          UPDATE_MODS: ${{ inputs.update_mods }}
+        run: bash scripts/build.sh
+
+      - name: Commit pack files
+        run: |
+          git config user.name "pack-bot"
+          git config user.email "pack-bot@users.noreply.github.com"
+          git add pack
+          git diff --cached --quiet || git commit -m "Update pack"
+          git push
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "build-${{ github.run_number }}" \
+            dist/*.mrpack dist/*Prism.zip dist/*server-mods.zip dist/build-report.txt \
+            --title "Build ${{ github.run_number }}" \
+            --notes-file dist/build-report.txt
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: dist/*.txt
+          if-no-files-found: ignore

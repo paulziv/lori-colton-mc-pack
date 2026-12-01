@@ -1,0 +1,34 @@
+# One Modrinth project slug per line. Lines starting with # are comments.
+# Platform: NeoForge, Minecraft 1.21.1. Dependencies are added automatically.
+# To add a mod: add its slug here, then run the "Build pack" workflow on GitHub.
+
+# --- Pokemon + automation ---
+cobblemon
+create
+
+# --- Pretty world: flowers and gardens ---
+terralith
+wilder-flowers
+skys-flowers
+bushier-flowers
+herios-floral-expansion
+ornamental-plants
+farmers-delight
+
+# --- Decor / building ---
+handcrafted
+adorn
+
+# --- Animals and pets ---
+naturalist
+critters-and-companions
+alexs-mobs
+
+# --- Performance and quality of life ---
+sodium
+entityculling
+modernfix
+ferrite-core
+jade
+emi
+appleskin
