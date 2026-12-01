@@ -1,0 +1,13 @@
+name = "LoriColtonCraft"
+author = "Paul"
+version = "1.0.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "2883d1fb1e550b1223229f49acaad77ff3ec306cb683ed38e95c28f793e0c0d4"
+
+[versions]
+minecraft = "1.21.1"
+neoforge = "21.1.268"
