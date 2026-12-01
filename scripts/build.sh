@@ -48,6 +48,20 @@ while IFS= read -r line || [ -n "$line" ]; do
   if [ -z "$slug" ]; then
     continue
   fi
+  # A line like id:AbCd1234 adds by Modrinth project ID (for mods whose slug is awkward)
+  if [ "${slug#id:}" != "$slug" ]; then
+    pid="${slug#id:}"
+    if grep -rqs "mod-id = \"$pid\"" mods; then
+      echo "KEEP  $slug" >> "$REPORT"
+      continue
+    fi
+    if packwiz modrinth add --project-id "$pid" -y < /dev/null >> "$LOG" 2>&1; then
+      echo "ADDED $slug" >> "$REPORT"
+    else
+      echo "FAIL  $slug  (project ID not found or no compatible NeoForge 1.21.1 build)" >> "$REPORT"
+    fi
+    continue
+  fi
   if [ -f "mods/$slug.pw.toml" ]; then
     echo "KEEP  $slug" >> "$REPORT"
     continue

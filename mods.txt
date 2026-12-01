@@ -1,6 +1,6 @@
 # One Modrinth project slug per line. Lines starting with # are comments.
 # Platform: NeoForge, Minecraft 1.21.1. Dependencies are added automatically.
-# To add a mod: add its slug here, then run the "Build pack" workflow on GitHub.
+# To add a mod: add its slug here (or id:PROJECTID), then run the "Build pack" workflow on GitHub.
 
 # --- Pokemon + automation ---
 cobblemon
@@ -22,7 +22,7 @@ adorn
 # --- Animals and pets ---
 naturalist
 critters-and-companions
-alexs-mobs
+id:EmNhnNnt   # Alex's Mobs (community 1.21.1 NeoForge port; pulls in its Citadel port)
 
 # --- Performance and quality of life ---
 sodium
