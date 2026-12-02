@@ -61,11 +61,51 @@ if ([string]::IsNullOrWhiteSpace($ServerAddress)) {
 }
 
 # 3) Import the instance unless it already exists (it updates itself on launch)
-$instancesDir = Join-Path $env:APPDATA 'PrismLauncher\instances'
-$existing = $null
-if (Test-Path -LiteralPath $instancesDir) {
-    $existing = Get-ChildItem -LiteralPath $instancesDir -Directory | Where-Object { $_.Name -like 'LoriColton*' } | Select-Object -First 1
+# Prism can keep its data in several places (installed, portable, or a custom instances folder), so check them all.
+function Get-InstanceDirs {
+    $dataDirs = @(
+        (Join-Path $env:APPDATA 'PrismLauncher'),
+        (Join-Path $env:LOCALAPPDATA 'PrismLauncher'),
+        (Split-Path -Path $prism -Parent)
+    )
+    $found = @()
+    foreach ($data in $dataDirs) {
+        if (-not (Test-Path -LiteralPath $data)) {
+            continue
+        }
+        $found += (Join-Path $data 'instances')
+        $cfg = Join-Path $data 'prismlauncher.cfg'
+        if (Test-Path -LiteralPath $cfg) {
+            $line = Get-Content -LiteralPath $cfg | Where-Object { $_ -match '^InstanceDir=(.+)$' } | Select-Object -First 1
+            if ($null -ne $line) {
+                $value = ($line -replace '^InstanceDir=', '').Trim()
+                if (-not [System.IO.Path]::IsPathRooted($value)) {
+                    $value = Join-Path $data $value
+                }
+                $found += $value
+            }
+        }
+    }
+    return ($found | Select-Object -Unique | Where-Object { Test-Path -LiteralPath $_ })
 }
+
+function Find-LoriInstance {
+    foreach ($dir in (Get-InstanceDirs)) {
+        foreach ($sub in (Get-ChildItem -LiteralPath $dir -Directory -ErrorAction SilentlyContinue)) {
+            $cfgFile = Join-Path $sub.FullName 'instance.cfg'
+            $isOurs = $sub.Name -like 'LoriColton*'
+            if ((-not $isOurs) -and (Test-Path -LiteralPath $cfgFile)) {
+                $isOurs = $null -ne (Select-String -LiteralPath $cfgFile -Pattern '^name=LoriColton' -Quiet)
+            }
+            if ($isOurs) {
+                return $sub
+            }
+        }
+    }
+    return $null
+}
+
+$existing = Find-LoriInstance
 if ($null -eq $existing) {
     $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$($Repo)/releases/latest" -Headers @{ 'User-Agent' = 'mc-pack-install' }
     $asset = $release.assets | Where-Object { $_.name -like '*Prism.zip' } | Select-Object -First 1
@@ -77,21 +117,24 @@ if ($null -eq $existing) {
     Write-Output "Downloading $($asset.name) from release $($release.tag_name)."
     Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip -UseBasicParsing
 
-    Write-Output 'Importing the instance into Prism Launcher. If Prism asks to confirm, accept the import.'
+    Write-Output 'Importing the instance into Prism Launcher. If Prism shows an import window, click OK in it.'
     Start-Process -FilePath $prism -ArgumentList @('--import', "`"$($zip)`"")
 
     # Wait for Prism to create the instance folder
-    for ($i = 1; $i -le 60; $i++) {
+    for ($i = 1; $i -le 90; $i++) {
         Start-Sleep -Seconds 2
-        if (Test-Path -LiteralPath $instancesDir) {
-            $existing = Get-ChildItem -LiteralPath $instancesDir -Directory | Where-Object { $_.Name -like 'LoriColton*' } | Select-Object -First 1
-            if ($null -ne $existing) {
-                break
-            }
+        $existing = Find-LoriInstance
+        if ($null -ne $existing) {
+            break
         }
     }
     if ($null -eq $existing) {
-        Write-Output "The instance did not appear in Prism. Drag this zip into the Prism window instead: $($zip)"
+        Write-Output 'The instance was not found automatically. Folders checked:'
+        foreach ($dir in (Get-InstanceDirs)) {
+            Write-Output "  $($dir)"
+        }
+        Write-Output "In Prism: Add Instance, Import from zip, and choose: $($zip)"
+        Write-Output 'Then right-click the new instance and choose Create Shortcut.'
         return
     }
 }
