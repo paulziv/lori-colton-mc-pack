@@ -10,7 +10,6 @@ create
 terralith
 wilder-flowers
 skys-flowers
-bushier-flowers
 herios-floral-expansion
 ornamental-plants
 farmers-delight
