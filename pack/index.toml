@@ -76,11 +76,6 @@ hash = "0004feab868f7b873c12db05aae0d0dac6c87b497490b48bb66480e7c8d0f340"
 metafile = true
 
 [[files]]
-file = "mods/herios-floral-expansion.pw.toml"
-hash = "ee09d8059d8ff80214b6a6d413745ea85838b9c7d56f954959f08b95d5974471"
-metafile = true
-
-[[files]]
 file = "mods/jade.pw.toml"
 hash = "4de3e4a1a49e332c1ad313283e0403c4273b628d634c17a9ff0c9da3d6b67f9a"
 metafile = true
