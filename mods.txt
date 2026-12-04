@@ -30,3 +30,11 @@ ferrite-core
 jade
 emi
 appleskin
+
+# --- Wave 1: family foundation (travel, protection, storage, maps) ---
+waystones
+open-parties-and-claims
+sophisticated-backpacks
+sophisticated-storage
+xaeros-minimap
+xaeros-world-map
